@@ -1,10 +1,10 @@
-# Стартовый проект «Учебный магазин»
+# Тестирование учебного магазина
 
 ## Проверенная локальная среда
 
 13 декабря 2026 года проект собран на macOS 26.6.2 (arm64) с OpenJDK 21.0.12.1 и Maven 3.9.16. Playwright 1.56.0 запустил Chromium 141.0.7390.37. Все три проверки preflight прошли, отчет Allure 2.29.0 открылся в Chromium. Команды подготовки приведены ниже.
 
-## Подготовка — до начала 6–8 часов
+## Подготовка окружения
 
 Нужны JDK 21 и Maven 3.9+ (`java -version`, `mvn -version`). Python, Node.js,
 Docker и внешний сервер БД для локальной работы не нужны. Интернет требуется
@@ -42,12 +42,7 @@ mvn compile exec:java -Dexec.mainClass=ru.mts.itmo.finalwork.App
 
 ## Тесты
 
-Откройте `src/test/java/ru/mts/itmo/finalwork/`. В UnitStudentTest,
-ApiStudentTest, DbStudentTest и UiStudentTest находятся десять TODO. Сохраните
-префиксы методов UT01…UI02, снимите Disabled и реализуйте проверки. Дополнительные
-сценарии разрешены. TestSupport используйте через `try (TestSupport t = new TestSupport())`.
-Метод `request` отправляет настоящий HTTP, `page` открывает настоящий Chromium.
-БД доступна через `t.app.database().connection()`.
+В [тестовых классах](src/test/java/ru/mts/itmo/finalwork/) реализовано 20 сценариев. С учетом параметризации JUnit выполняет 47 студенческих и 3 технические проверки. В smoke входят UT02, API03 и UI01, всего 6 запусков. Для API, SQL и UI каждый тест получает отдельную H2 и сервер на свободном порту.
 
 ```bash
 mvn test -Dtest=UnitStudentTest
@@ -56,11 +51,7 @@ java tools/RunChecks.java smoke
 java tools/RunChecks.java failure
 ```
 
-Первый `full` в исходной заготовке **обязан вернуть ненулевой exit code**: десять
-сценариев пропущены. Smoke тоже не готов, пока вы не выбрали и не пометили три
-сценария. В `failure` намеренно падает только технический pipelineSignal через
-свойство demo.fail; это отрицательное доказательство, оно не меняет исходники.
-Следующий `full` снова выполняется без инъекции ошибки.
+`failure` включает свойство `demo.fail`, поэтому ожидается падение только `EnvironmentTest.pipelineSignal`. Следующий `full` выполняется без этого свойства.
 
 RunChecks делает clean, запускает тесты, проверяет ID/пропуски/ошибки, строит
 Allure даже после падения, копирует исходные результаты в отдельный каталог
@@ -72,20 +63,13 @@ maven.log, allure.log и summary.properties. При ошибке загрузк�
 Если тесты вообще не запускались, например при пустом отборе, Allure HTML может
 отсутствовать; причину смотрите в maven.log и summary.properties.
 
-## CI
+## GitHub Actions
 
-Поместите содержимое starter в корень своего учебного репозитория GitLab,
-включая `.gitlab-ci.yml`. Преподаватель должен заранее выдать рабочий runner,
-поддерживающий контейнер Maven/JDK 21 и установку Chromium в job. Pipeline
-использует тот же RunChecks. Обычный CHECK_MODE=full; отдельный запуск с
-CHECK_MODE=failure должен стать красным с доступными артефактами. Не ставьте
-allow_failure и не заменяйте ошибку на `|| true`. Для отдельной проверки среды
-можно запускать CHECK_MODE=preflight, но это не зачётный pipeline.
+[Workflow «Проверки магазина»](.github/workflows/checks.yml) запускает `full` при отправке изменений в `main` и в pull request. На runner с Ubuntu 24.04 он устанавливает Temurin 21, готовит Chromium через Playwright из проекта и вызывает тот же `RunChecks.java`, что и локально.
 
-Локальный RunChecks подтверждает команды и сохранение файлов, а не факт работы
-GitLab runner. При timeout/отмене загрузка артефактов не гарантируется. Если
-ошибка произошла в before_script, до тестов, это проблема подготовки среды,
-а не демонстрация падения теста.
+Для демонстрации контролируемого падения откройте Actions → Проверки магазина → Run workflow, выберите ветку и режим `failure`. На той же версии запустите `full`. Вручную также доступны `smoke` и `preflight`.
+
+Шаг загрузки артефактов выполняется и после ошибки теста. Внизу страницы запуска скачайте архив `checks-…`. В папке `artifacts/<режим>_<время>/` находятся сводка, журналы, XML Surefire, исходные результаты Allure и HTML-отчет. Для отрицательного прогона проверьте, что упал именно `pipelineSignal`, а Allure построен. Сбой установки зависимостей этого не подтверждает. Срок хранения архивов в workflow — 14 дней.
 
 ## Нагрузка — второй терминал при запущенном приложении
 
@@ -105,7 +89,7 @@ summary сохраняются в `artifacts/load_...`. p95 считается n
 
 - [Playwright Java: установка](https://playwright.dev/java/docs/intro)
 - [Playwright: CI](https://playwright.dev/java/docs/ci)
-- [GitLab: artifacts](https://docs.gitlab.com/ci/yaml/#artifactswhen)
+- [Сохранение артефактов в GitHub Actions](https://github.com/actions/upload-artifact)
 
 Необязательные переменные для администратора: PLAYWRIGHT_BROWSERS_PATH — место
 установки браузера; WORKSHOP_MAVEN_REPO — изолированный Maven-кэш для RunChecks;

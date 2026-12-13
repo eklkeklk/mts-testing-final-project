@@ -1,0 +1,56 @@
+name: Проверки магазина
+run-name: "${{ inputs.mode || 'full' }} · ${{ github.ref_name }}"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Режим RunChecks
+        type: choice
+        options: [full, failure, smoke, preflight]
+        default: full
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CHECK_MODE: ${{ inputs.mode || 'full' }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Подготовить Chromium и зависимости
+        run: |
+          mvn -version
+          mvn -B -ntp test-compile exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
+
+      - name: Запустить тесты и собрать Allure
+        run: java tools/RunChecks.java "$CHECK_MODE"
+
+      - name: Сохранить отчеты и журналы
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: checks-${{ env.CHECK_MODE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/
+            target/surefire-reports/
+            target/allure-results/
+          if-no-files-found: error
+          retention-days: 14
