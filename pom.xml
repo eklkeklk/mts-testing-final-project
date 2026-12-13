@@ -1,0 +1,30 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion><groupId>ru.mts.itmo</groupId><artifactId>release-workshop</artifactId><version>1.0.0</version>
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <groups></groups><demo.fail>false</demo.fail><playwright.version>1.56.0</playwright.version>
+    <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+  </properties>
+  <dependencies>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.3.232</version></dependency>
+    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.18.2</version></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope></dependency>
+    <dependency><groupId>org.mockito</groupId><artifactId>mockito-junit-jupiter</artifactId><version>5.14.2</version><scope>test</scope></dependency>
+    <dependency><groupId>com.microsoft.playwright</groupId><artifactId>playwright</artifactId><version>${playwright.version}</version><scope>test</scope></dependency>
+    <dependency><groupId>io.qameta.allure</groupId><artifactId>allure-junit5</artifactId><version>2.29.0</version><scope>test</scope></dependency>
+  </dependencies>
+  <build><plugins>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version>
+      <configuration><groups>${groups}</groups><failIfNoTests>true</failIfNoTests>
+        <systemPropertyVariables><allure.results.directory>${allure.results.directory}</allure.results.directory><demo.fail>${demo.fail}</demo.fail></systemPropertyVariables>
+      </configuration>
+    </plugin>
+    <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.0</version><configuration><classpathScope>test</classpathScope></configuration></plugin>
+    <plugin><groupId>io.qameta.allure</groupId><artifactId>allure-maven</artifactId><version>2.15.2</version><configuration><reportVersion>2.29.0</reportVersion><resultsDirectory>${allure.results.directory}</resultsDirectory></configuration></plugin>
+  </plugins></build>
+  <profiles>
+    <profile><id>preflight</id><properties><groups>infra</groups></properties></profile>
+    <profile><id>smoke</id><properties><groups>smoke</groups></properties></profile>
+  </profiles>
+</project>

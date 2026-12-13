@@ -1,0 +1,22 @@
+image: maven:3.9.9-eclipse-temurin-21
+stages: [test]
+variables:
+  PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.playwright"
+  WORKSHOP_MAVEN_REPO: "$CI_PROJECT_DIR/.m2/repository"
+  CHECK_MODE: "full"
+cache:
+  key: "itmo-java21-playwright-1.56.0"
+  paths: [.m2/repository/, .playwright/]
+checks:
+  stage: test
+  timeout: 20m
+  before_script:
+    - mvn -B -ntp -Dmaven.repo.local="$WORKSHOP_MAVEN_REPO" test-compile exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
+  script:
+    - java tools/RunChecks.java "$CHECK_MODE"
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths: [artifacts/, target/surefire-reports/, target/allure-results/]
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
