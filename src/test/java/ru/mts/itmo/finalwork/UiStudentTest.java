@@ -1,21 +1,101 @@
 package ru.mts.itmo.finalwork;
-import org.junit.jupiter.api.*;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Response;
+import com.microsoft.playwright.options.AriaRole;
+import io.qameta.allure.Allure;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("assignment")
+@Tag("ui")
 class UiStudentTest {
-    @Test @Tag("ui") @DisplayName("UI01: В реальном Chromium создайте заказ из 3 единиц: успех, сумма 2700 и NEW. Затем отмените его и проверьте CANCELLED.")
-    @Disabled("TODO: снимите после реализации сценария UI01")
+    @Test
+    @DisplayName("UI01. Алиса создает заказ, открывает детали и отменяет его")
     void UI01_createAndCancelInBrowser() throws Exception {
-        // В реальном Chromium создайте заказ из 3 единиц: успех, сумма 2700 и NEW. Затем отмените его и проверьте CANCELLED.
-        fail("TODO UI01: реализуйте assertions самостоятельно");
+        try (TestSupport t = new TestSupport()) {
+            Page page = t.page();
+            page.getByLabel("Название заказа").fill("Книга");
+            page.getByLabel("Количество").fill("3");
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Создать заказ")).click();
+
+            Locator message = page.getByRole(AriaRole.ALERT);
+            assertThat(message).hasText("Заказ создан");
+            Locator row = page.locator("#orders tr");
+            assertThat(row).hasCount(1);
+            assertCellVisible(row, "Книга");
+            assertCellVisible(row, "3");
+            assertCellVisible(row, "2700");
+            assertCellVisible(row, "NEW");
+
+            Locator view = row.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Подробнее"));
+            Locator cancel = row.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Отменить"));
+            Locator details = page.locator("#details");
+            view.click();
+            assertThat(details).containsText("Книга");
+            JsonNode order = App.JSON.readTree(details.innerText());
+            assertEquals(row.getAttribute("data-id"), order.required("id").textValue());
+            assertEquals("alice", order.required("owner").textValue());
+            assertEquals(2700, order.required("totalRub").intValue());
+            assertEquals("NEW", order.required("status").textValue());
+
+            cancel.click();
+            assertThat(message).hasText("Заказ отменён");
+            assertThat(row).hasAttribute("data-id", order.required("id").textValue());
+            assertCellVisible(row, "CANCELLED");
+            assertThat(cancel).isDisabled();
+            attachScreenshot(page, "После отмены до повторного открытия деталей");
+
+            view.click();
+            assertThat(details).containsText("CANCELLED");
+        }
     }
 
-    @Test @Tag("ui") @DisplayName("UI02: Отправьте пустое название. Форма имеет novalidate: запрос доходит до API. Проверьте текст серверной ошибки и отсутствие строки.")
-    @Disabled("TODO: снимите после реализации сценария UI02")
+    @Test
+    @DisplayName("UI02. При пустом названии показана ошибка API, заказ не добавлен")
     void UI02_showServerValidationError() throws Exception {
-        // Отправьте пустое название. Форма имеет novalidate: запрос доходит до API. Проверьте текст серверной ошибки и отсутствие строки.
-        fail("TODO UI02: реализуйте assertions самостоятельно");
+        try (TestSupport t = new TestSupport()) {
+            Page page = t.page();
+            Locator rows = page.locator("#orders tr");
+            assertThat(rows).hasCount(0);
+            page.getByLabel("Название заказа").fill("");
+            page.getByLabel("Количество").fill("1");
+
+            Response response = page.waitForResponse(
+                    r -> r.url().equals(t.app.baseUrl() + "/api/orders") && r.request().method().equals("POST"),
+                    () -> page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Создать заказ")).click());
+
+            JsonNode sent = App.JSON.readTree(response.request().postData());
+            assertEquals("", sent.required("title").textValue());
+            assertEquals(1, sent.required("quantity").intValue());
+            assertEquals(400, response.status());
+            JsonNode error = App.JSON.readTree(response.text());
+            assertEquals("VALIDATION", error.required("code").textValue());
+            String message = error.required("message").textValue();
+            assertFalse(message.isBlank());
+            Locator alert = page.getByRole(AriaRole.ALERT);
+            assertThat(alert).hasText(message);
+            assertThat(alert).isVisible();
+            assertThat(rows).hasCount(0);
+            attachScreenshot(page, "Ошибка при пустом названии");
+        }
     }
 
+    private static void assertCellVisible(Locator row, String value) {
+        Locator cell = row.getByRole(AriaRole.CELL, new Locator.GetByRoleOptions().setName(value).setExact(true));
+        assertThat(cell).isVisible();
+    }
+
+    private static void attachScreenshot(Page page, String name) {
+        byte[] image = page.screenshot(new Page.ScreenshotOptions().setFullPage(true));
+        Allure.addAttachment(name, "image/png", new ByteArrayInputStream(image), ".png");
+    }
 }
