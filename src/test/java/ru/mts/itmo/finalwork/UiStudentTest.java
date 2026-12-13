@@ -89,6 +89,50 @@ class UiStudentTest {
         }
     }
 
+    @Test
+    @DisplayName("UI03. При смене пользователя обновляется список и очищаются детали чужого заказа")
+    void UI03_switchUserClearsOrderDetails() throws Exception {
+        try (TestSupport t = new TestSupport()) {
+            Page page = t.page();
+            Locator user = page.getByLabel("Учебный пользователь");
+            Locator title = page.getByLabel("Название заказа");
+            Locator create = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Создать заказ"));
+            Locator rows = page.locator("#orders tr");
+            Locator view = rows.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Подробнее"));
+            Locator details = page.locator("#details");
+            String emptyDetails = "Выберите заказ для просмотра.";
+
+            assertThat(user).hasValue("alice");
+            title.fill("Книга");
+            create.click();
+            assertThat(rows).hasCount(1);
+            assertCellVisible(rows, "Книга");
+            view.click();
+            assertThat(details).containsText("Книга");
+            JsonNode aliceOrder = App.JSON.readTree(details.innerText());
+            assertEquals("alice", aliceOrder.required("owner").textValue());
+
+            user.selectOption("bob");
+            assertThat(rows).hasCount(0);
+            assertThat(details).hasText(emptyDetails);
+
+            title.fill("Блокнот");
+            create.click();
+            assertThat(rows).hasCount(1);
+            assertCellVisible(rows, "Блокнот");
+            view.click();
+            assertThat(details).containsText("Блокнот");
+            assertEquals("bob", App.JSON.readTree(details.innerText()).required("owner").textValue());
+
+            user.selectOption("alice");
+            assertThat(rows).hasCount(1);
+            assertThat(rows).hasAttribute("data-id", aliceOrder.required("id").textValue());
+            assertCellVisible(rows, "Книга");
+            assertThat(details).hasText(emptyDetails);
+            attachScreenshot(page, "После возвращения к Алисе");
+        }
+    }
+
     private static void assertCellVisible(Locator row, String value) {
         Locator cell = row.getByRole(AriaRole.CELL, new Locator.GetByRoleOptions().setName(value).setExact(true));
         assertThat(cell).isVisible();
