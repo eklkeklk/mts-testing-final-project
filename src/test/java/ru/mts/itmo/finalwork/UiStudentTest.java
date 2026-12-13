@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("ui")
 class UiStudentTest {
     @Test
+    @Tag("smoke")
     @DisplayName("UI01. Алиса создает заказ, открывает детали и отменяет его")
     void UI01_createAndCancelInBrowser() throws Exception {
         try (TestSupport t = new TestSupport()) {

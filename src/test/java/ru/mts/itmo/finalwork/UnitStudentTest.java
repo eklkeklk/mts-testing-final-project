@@ -31,6 +31,7 @@ class UnitStudentTest {
         "4, 3600",
         "5, 4500"
     })
+    @Tag("smoke")
     @DisplayName("UT02. Скидка действует на весь заказ начиная с трех единиц")
     void UT02_discountBoundary(int quantity, int expectedTotal) {
         assertEquals(expectedTotal, OrderService.totalRub(quantity));

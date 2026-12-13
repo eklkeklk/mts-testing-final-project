@@ -61,6 +61,7 @@ class ApiStudentTest {
     }
 
     @Test
+    @Tag("smoke")
     @DisplayName("API03. Борис не получает данные заказа Алисы")
     void API03_anotherUserCannotRead() throws Exception {
         try (TestSupport t = new TestSupport()) {
