@@ -1,0 +1,26 @@
+POST /api/orders (alice) {"title":"  Книга  ","quantity":3}
+HTTP 201 {"id":"221088e4-92db-4095-b0f0-59aa11414401","owner":"alice","title":"Книга","quantity":3,"totalRub":2700,"status":"NEW"}
+
+GET /api/orders/221088e4-92db-4095-b0f0-59aa11414401 (bob)
+HTTP 403 {"code":"FORBIDDEN","message":"Нет доступа к заказу"}
+
+POST /api/orders (alice) {"title":"  Книга  ","quantity":6}
+HTTP 400 {"code":"VALIDATION","message":"Количество: целое число от 1 до 5"}
+
+POST /api/orders/221088e4-92db-4095-b0f0-59aa11414401/cancel (alice)
+HTTP 200 {"id":"221088e4-92db-4095-b0f0-59aa11414401","owner":"alice","title":"Книга","quantity":3,"totalRub":2700,"status":"CANCELLED"}
+
+POST /api/orders/221088e4-92db-4095-b0f0-59aa11414401/cancel (alice)
+HTTP 409 {"code":"ALREADY_CANCELLED","message":"Заказ уже отменён"}
+
+POST /api/orders (alice) 16384 bytes, JSON padded with spaces
+HTTP 201 {"id":"be2cc769-601a-49cb-8cc0-63ca901110db","owner":"alice","title":"Книга","quantity":3,"totalRub":2700,"status":"NEW"}
+
+POST /api/orders (alice) 16385 bytes, JSON padded with spaces
+HTTP 413 {"code":"TOO_LARGE","message":"Слишком большой запрос"}
+
+PUT /api/orders (alice)
+HTTP 405 {"code":"METHOD_NOT_ALLOWED","message":"Метод не поддерживается"}
+
+GET /api/unknown (alice)
+HTTP 404 {"code":"NOT_FOUND","message":"Маршрут не найден"}

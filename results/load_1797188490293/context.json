@@ -1,0 +1,62 @@
+{
+  "command": "java tools/LoadProbe.java http://127.0.0.1:8091 100 2",
+  "version": {
+    "status": "UP",
+    "version": "1.0.0"
+  },
+  "command_start": "2026-12-13T22:01:29.855791+03:00",
+  "command_end": "2026-12-13T22:01:35.846278+03:00",
+  "exit_code": 0,
+  "before": [
+    {
+      "id": "314321f7-9cf7-4a6b-94d5-e49879b20e96",
+      "owner": "alice",
+      "title": "Ежедневник",
+      "quantity": 4,
+      "totalRub": 3600,
+      "status": "NEW"
+    },
+    {
+      "id": "c3001346-629a-462c-954f-061bc679949a",
+      "owner": "alice",
+      "title": "Атлас",
+      "quantity": 3,
+      "totalRub": 2700,
+      "status": "NEW"
+    },
+    {
+      "id": "c4eddee2-2373-4432-9c6c-91abeb7c7228",
+      "owner": "alice",
+      "title": "Календарь",
+      "quantity": 2,
+      "totalRub": 2000,
+      "status": "CANCELLED"
+    }
+  ],
+  "after": [
+    {
+      "id": "314321f7-9cf7-4a6b-94d5-e49879b20e96",
+      "owner": "alice",
+      "title": "Ежедневник",
+      "quantity": 4,
+      "totalRub": 3600,
+      "status": "NEW"
+    },
+    {
+      "id": "c3001346-629a-462c-954f-061bc679949a",
+      "owner": "alice",
+      "title": "Атлас",
+      "quantity": 3,
+      "totalRub": 2700,
+      "status": "NEW"
+    },
+    {
+      "id": "c4eddee2-2373-4432-9c6c-91abeb7c7228",
+      "owner": "alice",
+      "title": "Календарь",
+      "quantity": 2,
+      "totalRub": 2000,
+      "status": "CANCELLED"
+    }
+  ]
+}

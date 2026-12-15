@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="ru.mts.itmo.finalwork.ApiStudentTest" time="5.288" tests="24" errors="0" skipped="0" failures="0">
+
+  <testcase name="API04_listOwnOrders" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.046"/>
+  <testcase name="API06_cancelOnce" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.009"/>
+  <testcase name="API03_anotherUserCannotRead" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.008"/>
+  <testcase name="API08_missingOrder" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.006"/>
+  <testcase name="API05_requiresAuthentication(String)[1]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.012"/>
+  <testcase name="API05_requiresAuthentication(String)[2]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.009"/>
+  <testcase name="API07_cannotCancelAnotherUsersOrder" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.006"/>
+  <testcase name="API02_invalidQuantityIsRejected" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.008"/>
+  <testcase name="API01_createOrderOverHttp(String, int, int)[1]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.007"/>
+  <testcase name="API01_createOrderOverHttp(String, int, int)[2]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.005"/>
+  <testcase name="API01_createOrderOverHttp(String, int, int)[3]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.007"/>
+  <testcase name="API09_invalidOrder(String, String)[1]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.008"/>
+  <testcase name="API09_invalidOrder(String, String)[2]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.008"/>
+  <testcase name="API09_invalidOrder(String, String)[3]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.006"/>
+  <testcase name="API09_invalidOrder(String, String)[4]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.007"/>
+  <testcase name="API09_invalidOrder(String, String)[5]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.013"/>
+  <testcase name="API09_invalidOrder(String, String)[6]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.008"/>
+  <testcase name="API09_invalidOrder(String, String)[7]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.007"/>
+  <testcase name="API09_invalidOrder(String, String)[8]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.007"/>
+  <testcase name="API09_invalidOrder(String, String)[9]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.007"/>
+  <testcase name="API09_invalidOrder(String, String)[10]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.006"/>
+  <testcase name="API09_invalidOrder(String, String)[11]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.007"/>
+  <testcase name="API09_invalidOrder(String, String)[12]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.008"/>
+  <testcase name="API09_invalidOrder(String, String)[13]" classname="ru.mts.itmo.finalwork.ApiStudentTest" time="0.008"/>
+</testsuite>

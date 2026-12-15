@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="ru.mts.itmo.finalwork.UiStudentTest" time="10.126" tests="3" errors="0" skipped="0" failures="0">
+
+  <testcase name="UI02_showServerValidationError" classname="ru.mts.itmo.finalwork.UiStudentTest" time="2.937">
+    <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+  </testcase>
+  <testcase name="UI03_switchUserClearsOrderDetails" classname="ru.mts.itmo.finalwork.UiStudentTest" time="1.059"/>
+  <testcase name="UI01_createAndCancelInBrowser" classname="ru.mts.itmo.finalwork.UiStudentTest" time="1.063"/>
+</testsuite>
